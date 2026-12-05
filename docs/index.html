@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flat Assist — 100% Non-AI Local Flatting Tool</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #12141a;
+      --surface: #1b1e27;
+      --surface-2: #232834;
+      --border: #31384a;
+      --text: #eef2fa;
+      --muted: #9aa5bc;
+      --accent: #4f8cff;
+      --accent-hover: #6aa0ff;
+      --coral: #ff7a6b;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Malgun Gothic", "Segoe UI", -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(79,140,255,0.14), transparent 45%),
+                  radial-gradient(circle at 85% 15%, rgba(255,122,107,0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(18, 20, 26, 0.78);
+      border-bottom: 1px solid rgba(49, 56, 74, 0.6);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .lang-switch { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .lang-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 5px 12px; border-radius: 7px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background: var(--accent); color: #fff; }
+
+    /* Hero */
+    .hero { padding: 68px 0 48px; text-align: center; }
+    .hero-icon {
+      width: 104px; height: 104px; border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.08);
+      margin-bottom: 22px;
+    }
+    .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.green { color: var(--green); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+    .badge.blue { color: #8cb6ff; border-color: rgba(79,140,255,0.35); background: rgba(79,140,255,0.10); }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .subtitle {
+      max-width: 680px; margin: 0 auto 30px;
+      color: var(--muted); font-size: 16px;
+    }
+
+    .cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px; border-radius: 12px; font-weight: 700; font-size: 15px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f8cff, #3b73e8);
+      color: #fff; box-shadow: 0 8px 24px rgba(79, 140, 255, 0.35);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #649aff, #4b82f2); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .meta-note { font-size: 12.5px; color: var(--muted); }
+
+    /* Preview */
+    .preview-wrap {
+      margin: 42px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .preview-wrap img { width: 100%; border-radius: 10px; display: block; }
+
+    /* Sections */
+    section { padding: 52px 0; }
+    h2 {
+      font-size: 24px; font-weight: 750; letter-spacing: -0.02em;
+      margin-bottom: 20px; text-align: center;
+    }
+
+    /* Philosophy Card */
+    .philosophy-card {
+      background: linear-gradient(160deg, rgba(79,140,255,0.08), rgba(255,122,107,0.06) 60%, var(--surface));
+      border: 1px solid rgba(79,140,255,0.32);
+      border-radius: 20px;
+      padding: 36px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .philosophy-pill {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--green); background: rgba(52,211,153,0.12);
+      border: 1px solid rgba(52,211,153,0.32);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .philosophy-card h3 { font-size: 21px; font-weight: 750; margin-bottom: 14px; line-height: 1.4; }
+    .philosophy-card p { color: #d7dfef; font-size: 15.5px; margin-bottom: 14px; }
+    .philosophy-quote {
+      margin: 20px 0;
+      padding: 18px 22px;
+      border-left: 3px solid var(--accent);
+      background: rgba(18, 20, 26, 0.55);
+      border-radius: 0 12px 12px 0;
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 500;
+    }
+    .philosophy-sig {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-top: 18px; font-size: 13.5px; color: var(--muted);
+    }
+
+    /* Grid cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+    .card-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(79,140,255,0.16); color: #8cb6ff;
+      font-weight: 800; font-size: 14px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    .tip-box {
+      margin-top: 22px; padding: 16px 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      font-size: 13.5px; color: var(--muted);
+    }
+    .tip-box strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid rgba(49, 56, 74, 0.6);
+      padding: 34px 0 48px; text-align: center;
+      color: var(--muted); font-size: 13px;
+    }
+    .credits { font-weight: 600; color: #b7c2d9; margin-bottom: 8px; }
+
+    @media (max-width: 640px) {
+      .philosophy-card { padding: 24px 20px; }
+      .hero { padding: 48px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img src="assets/icon.png" alt="Flat Assist" />
+        <span>Flat Assist</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="ja">日本語</button>
+        <button class="lang-btn" data-lang="ko">한국어</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img class="hero-icon" src="assets/icon.png" alt="Flat Assist Icon" />
+      <div class="badges">
+        <span class="badge green" data-i18n="badge_noai"></span>
+        <span class="badge blue" data-i18n="badge_offline"></span>
+        <span class="badge" data-i18n="badge_csp"></span>
+      </div>
+      <h1 data-i18n="hero_title"></h1>
+      <p class="subtitle" data-i18n="hero_sub"></p>
+      <div class="cta-row">
+        <a id="download-btn" class="btn btn-primary" href="https://github.com/Behelitcavin/flat-assist/releases/latest/download/FlatAssist.exe" data-i18n="btn_download"></a>
+        <a id="releases-btn" class="btn btn-secondary" href="https://github.com/Behelitcavin/flat-assist/releases" data-i18n="btn_releases"></a>
+      </div>
+      <div class="meta-note" data-i18n="meta_note"></div>
+
+      <div class="preview-wrap">
+        <img src="assets/ui_preview_ja.png" alt="Flat Assist UI Preview" />
+      </div>
+    </section>
+
+    <section id="philosophy">
+      <div class="philosophy-card">
+        <span class="philosophy-pill" data-i18n="phil_pill"></span>
+        <h3 data-i18n="phil_title"></h3>
+        <p data-i18n="phil_lead"></p>
+        <div class="philosophy-quote" data-i18n="phil_quote"></div>
+        <div class="philosophy-sig">
+          <span>— <strong>Behelit / ベヘリト</strong></span>
+          <a href="https://note.com/haiouno_tamago/n/n646c2484ec9d" target="_blank" rel="noopener" data-i18n="phil_link"></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 data-i18n="feat_heading"></h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">01</div>
+          <h3 data-i18n="f1_t"></h3>
+          <p data-i18n="f1_d"></p>
+        </div>
+        <div class="card">
+          <div class="card-num">02</div>
+          <h3 data-i18n="f2_t"></h3>
+          <p data-i18n="f2_d"></p>
+        </div>
+        <div class="card">
+          <div class="card-num">03</div>
+          <h3 data-i18n="f3_t"></h3>
+          <p data-i18n="f3_d"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="howto">
+      <h2 data-i18n="how_heading"></h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">1</div>
+          <h3 data-i18n="s1_t"></h3>
+          <p data-i18n="s1_d"></p>
+        </div>
+        <div class="card">
+          <div class="card-num">2</div>
+          <h3 data-i18n="s2_t"></h3>
+          <p data-i18n="s2_d"></p>
+        </div>
+        <div class="card">
+          <div class="card-num">3</div>
+          <h3 data-i18n="s3_t"></h3>
+          <p data-i18n="s3_d"></p>
+        </div>
+      </div>
+      <div class="tip-box" data-i18n="smartscreen_tip"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="credits">Made by Behelit · Gemini · Codex · Claude Code</div>
+      <div data-i18n="footer_note"></div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      ja: {
+        badge_noai: "ツール内 AI 0%（純粋な画像処理のみ）",
+        badge_offline: "100% オフライン・ローカル実行",
+        badge_csp: "CLIP / PNG / PSD 対応",
+        hero_title: "線画から下塗りを、もっと気軽に。",
+        hero_sub: "元の線画を一切汚さず、クリスタ定番の「背景選択 → 反転」方式で下塗り（BASE MASK）とパーツ分け（PARTS）を作る Windows 向け単体ツールです。",
+        btn_download: "Windows版をダウンロード (FlatAssist.exe)",
+        btn_releases: "すべてのリリースを見る",
+        meta_note: "Windows 10 / 11 (64bit) · インストール不要 · 実行ファイルのみ配布",
+        phil_pill: "ZERO AI INSIDE · CREATOR-FIRST PHILOSOPHY",
+        phil_title: "AI の力を借りて作りましたが、ツール本体には AI を一切使っていません。",
+        phil_lead: "Flat Assist は開発の過程で AI（Gemini・Codex・Claude Code）の支援を受けて制作されました。しかし、ツール内部の線画解析・隙間閉じ・マスク生成には生成 AI や学習済みモデルを 1% も使用していません。すべて従来の画像処理と幾何計算のみでローカル完結し、原稿が外部へ送信されることはありません。",
+        phil_quote: "技術の進歩は、創作者を苦しめるものではなく、創作者がより快適に創作できるよう支える方向にも使われるべきであり、AI も例外ではありません。AI がこれほど創作者にストレスを与えているのなら、誰かがそのストレスを減らすべきであり、まったく無関係な誰かではなく、当然その責任も AI が負って減らしていくべきだという思いで作っています。私は技術と AI が創作者を助けるために使われるよう、自分にできることを続けていきます。",
+        phil_link: "制作者の考え方を読む (note) →",
+        feat_heading: "創作者の作業フローに合わせた設計",
+        f1_t: "「背景選択 → 反転」で塗り残しゼロ",
+        f1_d: "線の中を塗るのではなく外側の背景を判定して反転するため、線の下や重なった筆致の間にも白い隙間を残しません。",
+        f2_t: "元線画を完全に保護",
+        f2_d: "隙間を塞ぐ「せき止め線 (L)」や自動補完線はマスク計算専用。書き出す LINE ART は元のピクセルそのままです。",
+        f3_t: "クリスタへそのまま持ち込める PSD",
+        f3_d: "LINE ART / PARTS（クリッピング済） / BASE MASK / PAPER の4レイヤー PSD、または透過 PNG をワンクリックで出力できます。",
+        how_heading: "使い方はシンプルに3ステップ",
+        s1_t: "線画をドロップ",
+        s1_d: "FlatAssist.exe を起動し、.clip・.png・.psd などの線画ファイルをドラッグ＆ドロップします。",
+        s2_t: "抜けや隙間だけ軽く調整",
+        s2_d: "腕の間の抜きは「背景クリック (G)」、大きく開いた隙間は「せき止め線 (L)」でサッと整えます。",
+        s3_t: "PSD / PNG で書き出し",
+        s3_d: "そのまま CLIP STUDIO PAINT や Photoshop で開いて、すぐ本塗りに進めます。",
+        smartscreen_tip: "<strong>Windows 起動時のヒント：</strong> 個人制作の実行ファイルのため、初回起動時に Windows SmartScreen（「Windows によって PC が保護されました」）が表示される場合があります。「詳細情報」→「実行」で起動できます。",
+        footer_note: "Flat Assist · 100% Non-AI Local Tool for Creators"
+      },
+      ko: {
+        badge_noai: "툴 내부 AI 0% (순수 영상처리)",
+        badge_offline: "100% 오프라인 로컬 실행",
+        badge_csp: "CLIP / PNG / PSD 지원",
+        hero_title: "선화 밑색 작업, 더 가볍고 빠르게.",
+        hero_sub: "원본 선화를 전혀 건드리지 않고, 클립스튜디오 정석 방식인 ‘바깥(배경) 선택 → 반전’으로 밑색판(BASE MASK)과 파츠 분할판(PARTS)을 만드는 Windows 단일 실행 도구입니다.",
+        btn_download: "Windows용 다운로드 (FlatAssist.exe)",
+        btn_releases: "전체 릴리스 보기",
+        meta_note: "Windows 10 / 11 (64bit) · 설치 불필요 · 단일 실행 파일 배포",
+        phil_pill: "ZERO AI INSIDE · CREATOR-FIRST PHILOSOPHY",
+        phil_title: "AI의 도움을 받아 만들었지만, 툴 자체에는 AI가 전혀 사용되지 않습니다.",
+        phil_lead: "Flat Assist는 개발 과정에서 AI(Gemini · Codex · Claude Code)의 도움을 받아 제작되었습니다. 하지만 프로그램 내부의 선화 인식, 틈 닫기, 밑색판 생성에는 생성형 AI나 외부 학습 모델이 단 1%도 들어 있지 않습니다. 오직 전통적인 영상처리와 기하 알고리즘으로만 100% 로컬에서 동작하며, 원고는 절대 외부로 전송되지 않습니다.",
+        phil_quote: "기술의 발전은 창작자를 고통스럽게 하는 것이 아니라, 창작자가 더 편하게 창작할 수 있도록 돕는 방향으로도 쓰여야 합니다. AI도 예외가 아닙니다. AI가 창작자들에게 이렇게나 큰 스트레스를 준다면 누군가는 그 스트레스를 줄여야 하고, 완전히 상관없는 누군가가 아니라 응당 그 책임도 AI가 지고 줄여줘야 한다는 생각으로 만들고 있습니다. 저는 기술과 AI가 창작자를 돕는 용도로 쓰일 수 있도록 제가 할 수 있는 것을 해나가겠습니다.",
+        phil_link: "제작자 글 읽기 (note) →",
+        feat_heading: "창작자 실무에 맞춘 깔끔한 설계",
+        f1_t: "‘바깥 선택 → 반전’으로 흰 틈 제로",
+        f1_d: "선 안쪽을 칠하는 대신 바깥 배경을 판정해 반전하므로, 외곽선 아래나 겹선 사이에도 하얀 빈틈이 남지 않습니다.",
+        f2_t: "원본 선화 100% 보존",
+        f2_d: "열린 틈을 막는 ‘댐 선 (L)’과 자동 보완선은 마스크 계산에만 쓰이며, 출력되는 LINE ART는 원본 그대로 유지됩니다.",
+        f3_t: "클립스튜디오로 바로 이어지는 PSD",
+        f3_d: "LINE ART / PARTS(클리핑 적용) / BASE MASK / PAPER 4레이어 PSD 또는 투명 PNG로 원클릭 내보내기를 지원합니다.",
+        how_heading: "초보자도 바로 쓰는 3단계",
+        s1_t: "선화 파일 드롭",
+        s1_d: "FlatAssist.exe를 열고 .clip · .png · .psd 선화 파일을 창에 드래그 & 드롭합니다.",
+        s2_t: "구멍·틈만 살짝 정리",
+        s2_d: "팔·다리 사이 빈 공간은 ‘배경 클릭 (G)’, 크게 열린 틈은 ‘댐 선 (L)’으로 쓱 그어 막아줍니다.",
+        s3_t: "PSD / PNG 저장",
+        s3_d: "저장한 파일을 클립스튜디오나 포토샵에서 열어 바로 채색을 시작할 수 있습니다.",
+        smartscreen_tip: "<strong>Windows 실행 안내:</strong> 개인 배포 실행 파일 특성상 첫 실행 시 Windows SmartScreen 경고창이 뜰 수 있습니다. [추가 정보] → [실행]을 누르면 정상 실행됩니다.",
+        footer_note: "Flat Assist · 100% Non-AI Local Tool for Creators"
+      },
+      en: {
+        badge_noai: "0% AI Inside (Pure Classical CV)",
+        badge_offline: "100% Offline & Local",
+        badge_csp: "CLIP / PNG / PSD Ready",
+        hero_title: "Effortless flatting from your line art.",
+        hero_sub: "A standalone Windows tool that creates clean base masks (BASE MASK) and region flats (PARTS) using the classic outside-selection → invert method—without ever touching your original line art.",
+        btn_download: "Download for Windows (FlatAssist.exe)",
+        btn_releases: "View All Releases",
+        meta_note: "Windows 10 / 11 (64-bit) · No installation required · Single executable",
+        phil_pill: "ZERO AI INSIDE · CREATOR-FIRST PHILOSOPHY",
+        phil_title: "Built with the help of AI coding tools—yet contains 0% AI inside.",
+        phil_lead: "Flat Assist was developed with assistance from AI (Gemini, Codex, Claude Code), but the application itself uses zero AI models, zero generative AI, and zero external training weights. Every mask is computed 100% locally using classical computer vision and geometry. Your artwork never leaves your machine.",
+        phil_quote: "Technological progress should not torment creators—it should also be used to help creators create more comfortably, and AI is no exception. If AI causes this much stress to creators, someone must reduce that stress—not an unrelated bystander, but AI itself taking responsibility to lighten that burden. I will keep doing what I can so technology and AI are used to support creators.",
+        phil_link: "Read Creator's Essay (note, JP) →",
+        feat_heading: "Built Around Real Illustration Workflows",
+        f1_t: "Outside-Select → Invert, Zero White Halos",
+        f1_d: "Instead of filling inside lines, Flat Assist detects the exterior background and inverts it—keeping fills cleanly tucked under strokes.",
+        f2_t: "Original Line Art Stays 100% Intact",
+        f2_d: "Gap-closing guides and manual dam lines (L) are strictly for mask calculation and never alter your exported LINE ART.",
+        f3_t: "Clip Studio Paint Ready PSD Export",
+        f3_d: "Export a 4-layer PSD (LINE ART / clipped PARTS / BASE MASK / PAPER) or standalone transparent PNGs in one click.",
+        how_heading: "Three Simple Steps",
+        s1_t: "Drop Your Line Art",
+        s1_d: "Launch FlatAssist.exe and drag & drop a .clip, .png, or .psd file onto the canvas.",
+        s2_t: "Quick Local Touch-Ups",
+        s2_d: "Click enclosed holes with Background Click (G) or seal wide open gaps with Dam Line (L).",
+        s3_t: "Export PSD or PNG",
+        s3_d: "Open directly in Clip Studio Paint or Photoshop and jump straight into coloring.",
+        smartscreen_tip: "<strong>Windows Note:</strong> Because this is an indie standalone executable, Windows SmartScreen may prompt on first launch. Click “More info” → “Run anyway” to start.",
+        footer_note: "Flat Assist · 100% Non-AI Local Tool for Creators"
+      }
+    };
+
+    function detectLang() {
+      const saved = localStorage.getItem("fa_lang");
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || "ja").toLowerCase();
+      if (nav.startsWith("ja")) return "ja";
+      if (nav.startsWith("ko")) return "ko";
+      return "en";
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "ja";
+      localStorage.setItem("fa_lang", lang);
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key] !== undefined) el.innerHTML = I18N[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+    }
+
+    // Auto-resolve GitHub Releases URL when hosted on <user>.github.io/<repo>/
+    (function setupReleaseLinks() {
+      const host = location.hostname;
+      if (host.endsWith(".github.io")) {
+        const user = host.replace(".github.io", "");
+        const segs = location.pathname.split("/").filter(Boolean);
+        if (segs.length >= 1) {
+          const repo = segs[0];
+          const base = `https://github.com/${user}/${repo}/releases`;
+          document.getElementById("download-btn").href = `${base}/latest/download/FlatAssist.exe`;
+          document.getElementById("releases-btn").href = base;
+        }
+      }
+    })();
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+    setLang(detectLang());
+  </script>
+</body>
+</html>
